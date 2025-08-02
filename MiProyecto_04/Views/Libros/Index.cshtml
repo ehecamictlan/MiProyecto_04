@@ -1,0 +1,98 @@
+﻿@model List<MiProyecto_04.Models.Im253e04libro>
+
+@{
+    ViewData["Title"] = "Libros";
+}
+
+<h1>Libros</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Crear Nuevo Libro</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Autor</th>
+            <th>Editorial</th>
+            <th>ISBN</th>
+            <th>Foto</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var libro in Model)
+        {
+            <tr>
+                <td>@libro.Autor</td>
+                <td>@libro.Editorial</td>
+                <td>@libro.Isbn</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(libro.Foto))
+                    {
+                        <img src="@libro.Foto" alt="Foto Libro" style="height:60px;" />
+                    }
+                </td>
+                <td>
+                    <button class="btn btn-info btn-sm" data-id="@libro.Id" data-bs-toggle="modal" data-bs-target="#detailsModal">Ver</button>
+                    <a class="btn btn-warning btn-sm" asp-action="Edit" asp-route-id="@libro.Id">Editar</a>
+                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-id="@libro.Id">Eliminar</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- MODAL DETALLES -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsLabel">Detalles</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <p>Cargando...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CONFIRMAR ELIMINACIÓN -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" id="deleteForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDeleteLabel">Confirmar eliminación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">¿Estás seguro de eliminar este libro?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Modal de detalles por AJAX
+        $('#detailsModal').on('show.bs.modal', function (event) {
+            const button = $(event.relatedTarget);
+            const id = button.data('id');
+            $('#modalBody').load(`/Libros/Details/${id}`);
+        });
+
+        // Modal de eliminación dinámico
+        const modal = document.getElementById('confirmDeleteModal');
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const form = document.getElementById('deleteForm');
+            form.action = `/Libros/Delete/${id}`;
+        });
+    </script>
+}
